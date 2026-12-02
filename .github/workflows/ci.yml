@@ -30,8 +30,8 @@ jobs:
       - run: pnpm run check
       - name: Verify package tarball and consumer imports
         run: |
+          mkdir -p "$RUNNER_TEMP/pack-verify" "$RUNNER_TEMP/consumer/node_modules/style-dictionary-harmonyos"
           npm pack --pack-destination "$RUNNER_TEMP/pack-verify"
-          mkdir -p "$RUNNER_TEMP/consumer/node_modules/style-dictionary-harmonyos"
           tar -xzf "$RUNNER_TEMP/pack-verify"/style-dictionary-harmonyos-*.tgz --strip-components=1 -C "$RUNNER_TEMP/consumer/node_modules/style-dictionary-harmonyos"
           ln -s "$PWD/node_modules/style-dictionary" "$RUNNER_TEMP/consumer/node_modules/style-dictionary"
           printf '{ "name": "consumer", "private": true, "type": "module" }\n' > "$RUNNER_TEMP/consumer/package.json"
