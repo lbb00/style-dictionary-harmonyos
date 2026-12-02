@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "noEmit": true, "strict": true, "module": "NodeNext", "moduleResolution": "NodeNext", "target": "ES2022", "skipLibCheck": true },
+  "files": ["test/types.ts"]
+}

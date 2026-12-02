@@ -1,0 +1,23 @@
+{
+  "name": "style-dictionary-harmonyos",
+  "version": "0.1.1",
+  "description": "HarmonyOS element resource and ArkTS constant formats for Style Dictionary design tokens",
+  "keywords": ["style-dictionary", "harmonyos", "harmony", "openharmony", "ohos", "arkts", "design-tokens"],
+  "author": "lbb00",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lbb00/style-dictionary-harmonyos.git"
+  },
+  "homepage": "https://github.com/lbb00/style-dictionary-harmonyos#readme",
+  "bugs": {
+    "url": "https://github.com/lbb00/style-dictionary-harmonyos/issues"
+  },
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "import": "./index.js", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test", "check": "node --check index.js && node --check scripts/check-harmony-sdk.js && node --check test/format.test.js && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.types.json" },
+  "engines": { "node": ">=22" },
+  "peerDependencies": { "style-dictionary": "^5.0.0" },
+  "devDependencies": { "style-dictionary": "5.5.5", "typescript": "^5.7.0" }
+}

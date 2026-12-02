@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.14', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run check
+      - name: Verify package tarball and consumer imports
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP/pack-verify"
+          mkdir -p "$RUNNER_TEMP/consumer/node_modules/style-dictionary-harmonyos"
+          tar -xzf "$RUNNER_TEMP/pack-verify"/style-dictionary-harmonyos-*.tgz --strip-components=1 -C "$RUNNER_TEMP/consumer/node_modules/style-dictionary-harmonyos"
+          ln -s "$PWD/node_modules/style-dictionary" "$RUNNER_TEMP/consumer/node_modules/style-dictionary"
+          printf '{ "name": "consumer", "private": true, "type": "module" }\n' > "$RUNNER_TEMP/consumer/package.json"
+          (cd "$RUNNER_TEMP/consumer" && node -e "const m = await import('style-dictionary-harmonyos'); if (typeof m.arktsFormat !== 'function' || typeof m.harmonyResourceFormat !== 'function') process.exit(1)")
+          (cd "$RUNNER_TEMP/consumer" && node -e "const { createRequire } = await import('node:module'); const r = createRequire(import.meta.url); const m = r('style-dictionary-harmonyos'); if (typeof m.arktsFormat !== 'function' || typeof m.harmonyResourceFormat !== 'function') process.exit(1)")
