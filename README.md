@@ -1,20 +1,22 @@
-# style-dictionary-harmonyos
+# 鸿蒙（HarmonyOS）Style Dictionary 格式插件
 
-[![CI](https://github.com/lbb00/style-dictionary-harmonyos/actions/workflows/ci.yml/badge.svg)](https://github.com/lbb00/style-dictionary-harmonyos/actions/workflows/ci.yml) [![npm version](https://img.shields.io/npm/v/style-dictionary-harmonyos)](https://www.npmjs.com/package/style-dictionary-harmonyos) [![npm downloads](https://img.shields.io/npm/dm/style-dictionary-harmonyos)](https://www.npmjs.com/package/style-dictionary-harmonyos) [![node](https://img.shields.io/node/v/style-dictionary-harmonyos)](https://nodejs.org) [![style dictionary](https://img.shields.io/badge/style--dictionary-5.x-blue)](https://styledictionary.com) [![license](https://img.shields.io/npm/l/style-dictionary-harmonyos)](./LICENSE)
+[![CI](https://github.com/lbb00/style-dictionary-harmonyos/actions/workflows/ci.yml/badge.svg)](https://github.com/lbb00/style-dictionary-harmonyos/actions/workflows/ci.yml) [![npm version](https://img.shields.io/npm/v/style-dictionary-harmonyos)](https://www.npmjs.com/package/style-dictionary-harmonyos) [![npm downloads](https://img.shields.io/npm/dm/style-dictionary-harmonyos)](https://www.npmjs.com/package/style-dictionary-harmonyos) [![Node.js](https://img.shields.io/node/v/style-dictionary-harmonyos)](https://nodejs.org) [![Style Dictionary](https://img.shields.io/badge/style--dictionary-5.x-blue)](https://styledictionary.com) [![license](https://img.shields.io/npm/l/style-dictionary-harmonyos)](./LICENSE)
 
-English | [简体中文](https://github.com/lbb00/style-dictionary-harmonyos/blob/main/docs/README.zh-CN.md)
+简体中文 | [English](./README.en.md)
 
-Style Dictionary formats for HarmonyOS element resources and ArkTS constants. Requires Node.js 22 or newer (22.12+ for CommonJS `require()`) and Style Dictionary 5.x (tested with 5.5.5).
+本插件为 [Style Dictionary](https://styledictionary.com) 增加鸿蒙（HarmonyOS）输出格式，可将设计令牌（design tokens）转换为原生元素资源（`resources`）和 ArkTS 常量。OpenHarmony 项目也可使用其中的元素资源格式。
 
-## Installation
+需要 Node.js 22 及以上（用 CommonJS `require()` 引入需要 22.12+）和 Style Dictionary 5.x（已在 5.5.5 上测试）。
+
+## 安装
 
 ```sh
 npm install --save-dev style-dictionary style-dictionary-harmonyos
 ```
 
-## HarmonyOS resources
+## 生成鸿蒙资源
 
-Register `harmonyResourceFormat` and create one file per resource type. Filter each file to contain only tokens of the appropriate type. The paths are relative to your application's `resources` directory.
+注册 `harmonyResourceFormat`，每种资源类型配一个输出文件，用 `filter` 筛出对应类型的 token。下面的 `buildPath` 指向应用模块的 `resources` 目录，`destination` 相对于它。
 
 ```js
 import StyleDictionary from 'style-dictionary'
@@ -38,30 +40,70 @@ const sd = new StyleDictionary({
 await sd.buildAllPlatforms()
 ```
 
-The color format expects transformed `#RRGGBB` or `#RRGGBBAA` values and emits HarmonyOS `#AARRGGBB` for alpha colors. Use `color/hex8`, not `color/hex8android`, before `harmonyResourceFormat`; passing `color/hex8android` in `platform.transforms` is rejected to prevent double-swapping alpha bytes. Unsupported colors fail the build. Color-space conversion follows Style Dictionary's transform.
+示例按 DTCG 的 `$type` 过滤。token 如果还用旧版 `type` 字段，可以改成函数过滤器，例如 `(token) => (token.$type ?? token.type) === 'color'`。
 
-The examples above use DTCG `$type` filters; for legacy `type` tokens, use a filter function such as `(token) => (token.$type ?? token.type) === 'color'`. Empty token lists are rejected by `harmonyResourceFormat` (including when `emitEmptyFiles: true`) because `restool` fails on empty element arrays.
+过滤后一个 token 都没有的文件会报错，设置了 `emitEmptyFiles: true` 也一样，因为 `restool` 不接受空的元素数组。
 
-Float resources accept finite unitless numbers and dimensions in `px`, `vp`, `fp`, or `lpx`, including DTCG `{ value, unit }` dimensions, and normalize outputs to plain decimal notation without scientific notation or dangling decimal points. Their original unit is preserved. Set `dimensionUnit` to `vp`, `fp`, `px`, or `lpx` only when the source design explicitly treats its `px` values as that unit; this substitutes `px` without scaling and leaves unitless values unchanged. Note that `lpx` is compiled by `restool` and supported in ArkUI resource references, whereas OpenHarmony 5.0's C++ `resmgr` `ParseFloat` helper only parses `px`, `vp`, and `fp`. Convert `rem` or other units using a transform with a project-specific scale before formatting.
+### 颜色
 
-To support dark mode, build a second dictionary with the same token paths and dark values, targeting `dark/element/` instead of `base/element/`. Resolve theme selection in the token source or build configuration. Token references are resolved by Style Dictionary; `outputReferences` is not supported. The formatter does not interpret vendor-specific theme extensions.
+`color` 资源的输入应是 transform 之后的 `#RRGGBB` 或 `#RRGGBBAA`。带透明度的颜色会改写成鸿蒙要求的 `#AARRGGBB`，所以 `transforms` 里要用 `color/hex8`，不要用 `color/hex8android`：后者已经把透明通道放到了前面，再经本插件处理会被交换两次。生成 `color` 资源时，如果 `platform.transforms` 里有 `color/hex8android`，格式化阶段会直接报错。
 
-## ArkTS constants
+其他写法的颜色值会让构建失败。色彩空间转换由 Style Dictionary 自带的 transform 负责。
 
-Register `arktsFormat` as a format and use it with the `name/constant` transform. For 8-digit hex colors consumed by ArkUI APIs (which expect `#AARRGGBB`), use `color/hex8android` (or `color/hex` for opaque-only `#RRGGBB` colors) instead of `color/hex8`. It emits synchronous named constants for string, finite number, and boolean values, and respects `options.showFileHeader === false` (custom `fileHeader` hooks are not supported). Apply value transforms before formatting other kinds of tokens. Invalid or duplicate identifiers and unsupported values fail the build.
+### 尺寸
 
-## Scope and validation
+`float` 资源接受有限的无单位数字，以及单位为 `px`、`vp`、`fp`、`lpx` 的尺寸，包括 DTCG 的 `{ value, unit }` 写法。数值输出为普通十进制，不用科学计数法，也不留末尾的小数点；单位默认保持原样。
 
-The resource formatter supports color, float, string, boolean, integer, intarray, strarray, and plural resources. Set `resourceType` and filter the input tokens for each output file. Integer values must fit signed 32-bit range; arrays must be non-empty; plural values are objects keyed by CLDR quantity and require `other`. Arrays of strings become HarmonyOS string-array entries. The package does not implement composite typography, shadow, or gradient output. SDK validation uses restool to compile boundary samples of every supported resource type and es2abc to compile scalar constants in TypeScript mode. This does not replace ArkTS strict-mode application compilation or cover every supported value. The package does not write or publish artifacts outside the configured build path.
+`dimensionUnit` 可设为 `vp`、`fp`、`px` 或 `lpx`，用于设计稿里的 `px` 本来就按某个鸿蒙单位使用的情况。它只替换 `px` 这个单位，不换算数值，也不影响无单位数字。`rem` 等其他单位需要先用项目自己的 transform 按比例换算。
 
-String values beginning with HarmonyOS resource-reference syntax, NUL bytes, or lone UTF-16 surrogates cannot be emitted as literal text and fail the build; ordinary text such as `$hello` is preserved. `restool` encodes each compiled resource record with a 16-bit size limit of 65,535 bytes (`6 + nameBytes + payloadBytes`), where `strarray` items add 3 bytes per item, `plural` entries add `6 + quantityBytes` bytes per entry, and `intarray` items are encoded as text with `String(n).length + 3` bytes per integer; records exceeding 65,535 bytes fail formatting because `restool` rejects oversized arrays or silently omits oversized records from `resources.index`. `scripts/check-harmony-sdk.js` verifies reference syntax, every compiled resource's ID, name, and decoded payload in `ResourceTable.txt` and `resources.index`, and record-size boundaries against `restool`.
+`lpx` 能被 `restool` 编译，也能在 ArkUI 的 `$r()` 资源引用里使用，但 OpenHarmony 5.0 C++ `resmgr` 的 `ParseFloat` 辅助函数只解析 `px`、`vp`、`fp`。
 
-## Harmony SDK validation
+### 深色模式与引用
 
-From a source checkout, run the SDK check with `TMPDIR` pointing to a writable temporary directory and `RESTOOL` and `ES2ABC` pointing to the Harmony SDK executables:
+深色模式需要再构建一次：token 路径不变，换成深色值，输出到 `dark/element/` 而不是 `base/element/`。选用哪套主题由 token 源文件或构建配置决定。
+
+token 引用由 Style Dictionary 解析成最终值后再输出。本插件不支持用 `outputReferences` 保留引用，也不读取各厂商自定义的主题扩展字段。
+
+## 生成 ArkTS 常量
+
+注册 `arktsFormat`，名称用 `name/constant` transform 生成。每个 token 输出一行 `export const`，值只能是 `string`、有限的 `number` 或 `boolean`，其他类型请先用 value transform 转换。标识符非法或重复、值类型不支持，都会让构建失败。
+
+颜色 transform 和资源格式相反：ArkUI 接口按 `#AARRGGBB` 解析 8 位十六进制颜色，这里要用 `color/hex8android`，不要用 `color/hex8`；颜色都不透明时也可以用 `color/hex`。
+
+文件开头默认有一行生成说明，设置 `options.showFileHeader === false` 可以去掉。不能自定义这行内容；传入 `fileHeader` 时，如果没有同时关闭默认文件头，格式化会报错。
+
+## 资源类型和限制
+
+`harmonyResourceFormat` 支持八类鸿蒙资源：`color`、`float`、`string`、`boolean`、`integer`、`intarray`、`strarray`、`plural`。每个输出文件都要设置 `resourceType`，并只放入对应类型的 token。
+
+- `integer` 必须在有符号 32 位整数范围内。
+- `intarray`、`strarray` 不能为空，也不能有空槽（稀疏数组）。字符串数组输出为 `strarray` 条目。
+- `plural` 必须是对象，键是 CLDR 复数类别，且必须包含 `other`。
+
+本插件不生成复合字体排版、阴影或渐变资源，也不会在配置的构建路径之外写入或发布文件。
+
+字符串以鸿蒙资源引用语法开头，或者含有 NUL 字节（`\u0000`）、孤立的 UTF-16 代理项时，无法按字面文本输出，构建会报错。`$hello` 这类普通文本原样保留。
+
+`restool` 每条资源记录最长 65,535 字节，记录大小按 `6 + nameBytes + payloadBytes` 计算，其中：
+
+- `strarray` 每项另加 3 字节；
+- `plural` 每项另加 `6 + quantityBytes` 字节；
+- `intarray` 按文本编码，每个整数占 `String(n).length + 3` 字节。
+
+记录超长时，`restool` 要么拒绝这个数组，要么以退出码 0 结束、却从 `resources.index` 里丢掉这条记录。为此本插件在格式化阶段就会报错。
+
+## 用鸿蒙 SDK 验证
+
+在源码目录运行下面的命令，`RESTOOL`、`ES2ABC` 指向 HarmonyOS SDK 里对应的可执行文件。脚本在系统临时目录下工作，需要时用 `TMPDIR` 指定一个可写目录。
 
 ```sh
 RESTOOL=/path/to/restool ES2ABC=/path/to/es2abc node scripts/check-harmony-sdk.js
 ```
 
-The check compiles resources and verifies every entry's ID, name, and decoded value in `ResourceTable.txt` and `resources.index`. It also compiles the constants in TypeScript mode; strict ArkTS checks require an application build.
+脚本会：
+
+- 用 `restool` 编译八类资源的边界样例，逐条核对 `ResourceTable.txt` 和二进制 `resources.index` 里每条资源的 ID、名称和解码值；
+- 实测资源引用语法和记录大小边界；
+- 用 `es2abc` 以 TypeScript 模式编译标量常量。
+
+脚本没有覆盖所有取值，也不做 ArkTS 严格模式检查，后者仍需完整的应用构建。
