@@ -66,6 +66,7 @@ test('demo CLI rejects a removed page token after regenerating all outputs', asy
     })
     assert.equal(verify.status, 1, verify.stderr)
     assert.match(verify.stderr, /Missing base HarmonyOS color resources: color_brand/)
+    assert.doesNotMatch(verify.stderr, /生成结果与仓库文件不一致/)
   } finally {
     await rm(fixtureRoot, { recursive: true, force: true })
   }
