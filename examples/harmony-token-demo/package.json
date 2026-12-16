@@ -1,0 +1,15 @@
+{
+  "name": "harmony-token-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Style Dictionary 鸿蒙令牌展示与验证应用",
+  "ohos": {
+    "org": "huawei",
+    "buildTool": "hvigor",
+    "directoryLevel": "project"
+  },
+  "dependencies": {
+    "@ohos/hvigor": "6.26.8",
+    "@ohos/hvigor-ohos-plugin": "6.26.8"
+  }
+}

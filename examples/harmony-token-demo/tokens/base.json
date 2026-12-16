@@ -1,0 +1,21 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": { "$value": "#0A59F7" },
+    "surface": { "$value": "#FFFFFF" },
+    "text": { "$value": "#182230" }
+  },
+  "space": {
+    "$type": "dimension",
+    "page": { "$value": { "value": 24, "unit": "vp" } },
+    "card": { "$value": { "value": 16, "unit": "vp" } }
+  },
+  "label": {
+    "$type": "string",
+    "title": { "$value": "鸿蒙设计令牌示例" },
+    "description": { "$value": "由 Style Dictionary 生成原生资源和 ArkTS 常量" },
+    "module-description": { "$value": "Style Dictionary 生成资源演示" },
+    "ability-description": { "$value": "查看鸿蒙设计令牌" },
+    "ability-label": { "$value": "设计令牌" }
+  }
+}

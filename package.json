@@ -16,7 +16,7 @@
   "type": "module",
   "exports": { ".": { "types": "./index.d.ts", "import": "./index.js", "default": "./index.js" } },
   "files": ["index.js", "index.d.ts", "README.md", "README.en.md", "LICENSE"],
-  "scripts": { "test": "node --test", "check": "node --check index.js && node --check scripts/check-harmony-sdk.js && node --check test/format.test.js && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.types.json" },
+  "scripts": { "test": "node --test", "check": "node --check index.js && node --check scripts/check-harmony-sdk.js && node --check examples/harmony-token-demo/scripts/generate.mjs && node --check examples/harmony-token-demo/scripts/verify-generated.mjs && node --check test/format.test.js && node --check test/demo-format.test.js && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.types.json", "demo:generate": "node examples/harmony-token-demo/scripts/generate.mjs", "demo:verify": "node examples/harmony-token-demo/scripts/verify-generated.mjs" },
   "engines": { "node": ">=22" },
   "peerDependencies": { "style-dictionary": "^5.0.0" },
   "devDependencies": { "style-dictionary": "5.5.5", "typescript": "^5.7.0" }

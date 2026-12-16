@@ -1,0 +1,12 @@
+{
+  "float": [
+    {
+      "name": "space_page",
+      "value": "24vp"
+    },
+    {
+      "name": "space_card",
+      "value": "16vp"
+    }
+  ]
+}
