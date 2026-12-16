@@ -1,11 +1,20 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import JSON5 from 'json5'
 import { assertRequiredConstants, assertRequiredResources, formatTheme } from '../style-dictionary.config.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 let failed = false
 const expected = new Map()
+const [hvigorConfig, projectPackage] = await Promise.all([
+  readFile(resolve(root, 'examples/harmony-token-demo/hvigor/hvigor-config.json5'), 'utf8').then(JSON5.parse),
+  readFile(resolve(root, 'examples/harmony-token-demo/oh-package.json5'), 'utf8').then(JSON5.parse),
+])
+if (typeof hvigorConfig.modelVersion !== 'string' || projectPackage.modelVersion !== hvigorConfig.modelVersion) {
+  failed = true
+  process.stderr.write('工程配置中的 modelVersion 缺失或不一致：请检查 hvigor/hvigor-config.json5 和 oh-package.json5。\n')
+}
 for (const theme of ['base', 'dark']) {
   for (const file of await formatTheme(theme)) {
     expected.set(file.path, file.output)

@@ -1,6 +1,7 @@
 {
   "name": "harmony-token-demo",
   "version": "1.0.0",
+  "modelVersion": "6.0.0",
   "description": "Style Dictionary 鸿蒙令牌展示与验证应用",
   "main": "",
   "author": "",
