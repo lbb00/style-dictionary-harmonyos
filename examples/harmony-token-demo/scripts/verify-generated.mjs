@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatTheme } from '../style-dictionary.config.mjs'
+import { assertRequiredConstants, assertRequiredResources, formatTheme } from '../style-dictionary.config.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 let failed = false
@@ -24,6 +24,18 @@ for (const theme of ['base', 'dark']) {
     }
   }
 }
+for (const theme of ['base', 'dark']) {
+  assertRequiredResources(expected, theme, 'color', ['color_brand', 'color_surface', 'color_text'])
+  assertRequiredResources(expected, theme, 'float', ['space_card', 'space_page'])
+  assertRequiredResources(expected, theme, 'string', [
+    'label_title',
+    'label_description',
+    'label_module_description',
+    'label_ability_description',
+    'label_ability_label',
+  ])
+}
+assertRequiredConstants(expected, ['COLOR_BRAND', 'LABEL_TITLE'])
 for (const directory of [
   'entry/src/main/resources/base/element',
   'entry/src/main/resources/dark/element',

@@ -45,3 +45,22 @@ export function getGeneratedFile(theme, file) {
   }
   return { path: file.destination, output: file.output }
 }
+
+export function assertRequiredResources(outputs, theme, type, names) {
+  const path = `examples/harmony-token-demo/entry/src/main/resources/${theme}/element/${type}.json`
+  const resourceFile = outputs.get(path)
+  if (typeof resourceFile !== 'string') throw new Error(`Missing generated HarmonyOS resource file: ${path}`)
+  const resources = JSON.parse(resourceFile)[type]
+  const available = new Set(resources.map(resource => resource.name))
+  const missing = names.filter(name => !available.has(name))
+  if (missing.length > 0) throw new Error(`Missing ${theme} HarmonyOS ${type} resources: ${missing.join(', ')}`)
+}
+
+export function assertRequiredConstants(outputs, names) {
+  const path = 'examples/harmony-token-demo/entry/src/main/ets/generated/Tokens.ets'
+  const source = outputs.get(path)
+  if (typeof source !== 'string') throw new Error(`Missing generated ArkTS constants: ${path}`)
+  const available = new Set([...source.matchAll(/export const ([A-Za-z_$][A-Za-z0-9_$]*):/g)].map(([, name]) => name))
+  const missing = names.filter(name => !available.has(name))
+  if (missing.length > 0) throw new Error(`Missing ArkTS constants used by the demo: ${missing.join(', ')}`)
+}
