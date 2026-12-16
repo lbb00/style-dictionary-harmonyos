@@ -4,7 +4,7 @@
 
 简体中文 | [English](./README.en.md)
 
-本插件为 [Style Dictionary](https://styledictionary.com) 增加鸿蒙（HarmonyOS）输出格式，可将设计令牌（design tokens）转换为原生元素资源（`resources`）和 ArkTS 常量。OpenHarmony 项目也可使用其中的元素资源格式。
+在 [Style Dictionary](https://styledictionary.com) 中使用本插件，可将设计 token 转换为鸿蒙（HarmonyOS）原生元素资源（`resources`）和 ArkTS 常量。生成的元素资源也可用于 OpenHarmony 项目。
 
 需要 Node.js 22 及以上（用 CommonJS `require()` 引入需要 22.12+）和 Style Dictionary 5.x（已在 5.5.5 上测试）。
 
@@ -46,27 +46,25 @@ await sd.buildAllPlatforms()
 
 ### 颜色
 
-`color` 资源的输入应是 transform 之后的 `#RRGGBB` 或 `#RRGGBBAA`。带透明度的颜色会改写成鸿蒙要求的 `#AARRGGBB`，所以 `transforms` 里要用 `color/hex8`，不要用 `color/hex8android`：后者已经把透明通道放到了前面，再经本插件处理会被交换两次。生成 `color` 资源时，如果 `platform.transforms` 里有 `color/hex8android`，格式化阶段会直接报错。
-
-其他写法的颜色值会让构建失败。色彩空间转换由 Style Dictionary 自带的 transform 负责。
+`color` 资源的输入应为 transform 后的 `#RRGGBB` 或 `#RRGGBBAA`。插件会把透明通道移到开头，输出鸿蒙要求的 `#AARRGGBB`，因此应使用 `color/hex8`，不要使用 `color/hex8android`。后者输出的颜色已经是 `#AARRGGBB`；若它出现在 `platform.transforms` 中，生成 `color` 资源时会报错。其他格式的颜色也会导致构建失败。色彩空间转换请使用 Style Dictionary 提供的 transform。
 
 ### 尺寸
 
-`float` 资源接受有限的无单位数字，以及单位为 `px`、`vp`、`fp`、`lpx` 的尺寸，包括 DTCG 的 `{ value, unit }` 写法。数值输出为普通十进制，不用科学计数法，也不留末尾的小数点；单位默认保持原样。
+`float` 资源接受有限无单位数值，以及单位为 `px`、`vp`、`fp`、`lpx` 的尺寸，包括 DTCG 的 `{ value, unit }` 写法。数值输出为普通十进制，不用科学计数法，也不留末尾的小数点；单位默认保持原样。
 
-`dimensionUnit` 可设为 `vp`、`fp`、`px` 或 `lpx`，用于设计稿里的 `px` 本来就按某个鸿蒙单位使用的情况。它只替换 `px` 这个单位，不换算数值，也不影响无单位数字。`rem` 等其他单位需要先用项目自己的 transform 按比例换算。
+只有当设计稿中的 `px` 数值实际代表 `vp`、`fp`、`px` 或 `lpx` 时，才设置 `dimensionUnit`。它只替换单位，不换算数值，也不影响无单位数字。`rem` 等其他单位需先用项目的 transform 按比例换算。
 
 `lpx` 能被 `restool` 编译，也能在 ArkUI 的 `$r()` 资源引用里使用，但 OpenHarmony 5.0 C++ `resmgr` 的 `ParseFloat` 辅助函数只解析 `px`、`vp`、`fp`。
 
 ### 深色模式与引用
 
-深色模式需要再构建一次：token 路径不变，换成深色值，输出到 `dark/element/` 而不是 `base/element/`。选用哪套主题由 token 源文件或构建配置决定。
+深色模式需单独构建一次：沿用相同的 token 路径，换成深色值，并输出到 `dark/element/` 而不是 `base/element/`。
 
-token 引用由 Style Dictionary 解析成最终值后再输出。本插件不支持用 `outputReferences` 保留引用，也不读取各厂商自定义的主题扩展字段。
+Style Dictionary 会在输出前解析 token 引用。本插件不支持通过 `outputReferences` 保留引用，也不读取厂商自定义的主题扩展字段。
 
 ## 生成 ArkTS 常量
 
-注册 `arktsFormat`，名称用 `name/constant` transform 生成。每个 token 输出一行 `export const`，值只能是 `string`、有限的 `number` 或 `boolean`，其他类型请先用 value transform 转换。标识符非法或重复、值类型不支持，都会让构建失败。
+注册 `arktsFormat`，常量名用 `name/constant` transform 生成。每个 token 输出一行 `export const`，值支持 `string`、`boolean` 和有限数值；其他类型请先用 value transform 转换。标识符非法或重复、值类型不支持时，构建会报错。
 
 颜色 transform 和资源格式相反：ArkUI 接口按 `#AARRGGBB` 解析 8 位十六进制颜色，这里要用 `color/hex8android`，不要用 `color/hex8`；颜色都不透明时也可以用 `color/hex`。
 
@@ -82,7 +80,7 @@ token 引用由 Style Dictionary 解析成最终值后再输出。本插件不�
 
 本插件不生成复合字体排版、阴影或渐变资源，也不会在配置的构建路径之外写入或发布文件。
 
-字符串以鸿蒙资源引用语法开头，或者含有 NUL 字节（`\u0000`）、孤立的 UTF-16 代理项时，无法按字面文本输出，构建会报错。`$hello` 这类普通文本原样保留。
+以下字符串无法作为字面文本输出，格式化时会报错：以鸿蒙资源引用语法开头的字符串、包含 NUL 字节（`\u0000`）或孤立 UTF-16 代理项的字符串。`$hello` 这类普通文本会原样保留。
 
 `restool` 每条资源记录最长 65,535 字节，记录大小按 `6 + nameBytes + payloadBytes` 计算，其中：
 
@@ -90,7 +88,7 @@ token 引用由 Style Dictionary 解析成最终值后再输出。本插件不�
 - `plural` 每项另加 `6 + quantityBytes` 字节；
 - `intarray` 按文本编码，每个整数占 `String(n).length + 3` 字节。
 
-记录超长时，`restool` 要么拒绝这个数组，要么以退出码 0 结束、却从 `resources.index` 里丢掉这条记录。为此本插件在格式化阶段就会报错。
+记录超长时，`restool` 可能拒绝编译，也可能以退出码 0 结束、却从 `resources.index` 里丢掉这条记录。格式化器会先检查记录大小，超限就报错。
 
 ## 用鸿蒙 SDK 验证
 
@@ -104,6 +102,4 @@ RESTOOL=/path/to/restool ES2ABC=/path/to/es2abc node scripts/check-harmony-sdk.j
 
 - 用 `restool` 编译八类资源的边界样例，逐条核对 `ResourceTable.txt` 和二进制 `resources.index` 里每条资源的 ID、名称和解码值；
 - 实测资源引用语法和记录大小边界；
-- 用 `es2abc` 以 TypeScript 模式编译标量常量。
-
-脚本没有覆盖所有取值，也不做 ArkTS 严格模式检查，后者仍需完整的应用构建。
+- 用 `es2abc` 以 TypeScript 模式编译标量常量；ArkTS 严格模式需在完整应用工程中构建检查。

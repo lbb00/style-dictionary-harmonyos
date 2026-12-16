@@ -1,5 +1,5 @@
-# 中文文档已移到仓库首页
+# 中文文档
 
-鸿蒙（HarmonyOS）Style Dictionary 格式插件的中文文档现在是仓库根目录的 [README.md](../README.md)。
+完整说明已移至仓库根目录的[中文 README](../README.md)。
 
 English: [README.en.md](../README.en.md)
