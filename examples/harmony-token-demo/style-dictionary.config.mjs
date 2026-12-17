@@ -64,3 +64,16 @@ export function assertRequiredConstants(outputs, names) {
   const missing = names.filter(name => !available.has(name))
   if (missing.length > 0) throw new Error(`Missing ArkTS constants used by the demo: ${missing.join(', ')}`)
 }
+
+export function findMismatchedColorConstants(outputs) {
+  const resourceFile = outputs.get('examples/harmony-token-demo/entry/src/main/resources/base/element/color.json')
+  const source = outputs.get('examples/harmony-token-demo/entry/src/main/ets/generated/Tokens.ets')
+  if (typeof resourceFile !== 'string') throw new Error('Missing generated HarmonyOS resource file: examples/harmony-token-demo/entry/src/main/resources/base/element/color.json')
+  if (typeof source !== 'string') throw new Error('Missing generated ArkTS constants: examples/harmony-token-demo/entry/src/main/ets/generated/Tokens.ets')
+  const resourceColors = JSON.parse(resourceFile).color
+  const constants = new Map([...source.matchAll(/export const ([A-Za-z_$][A-Za-z0-9_$]*): string = "([^"]+)"/g)]
+    .map(([, name, value]) => [name, value]))
+  return resourceColors
+    .map(color => color.name.toUpperCase())
+    .filter((constantName, index) => constants.get(constantName) !== resourceColors[index].value)
+}

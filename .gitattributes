@@ -1,0 +1,2 @@
+examples/harmony-token-demo/entry/src/main/resources/**/element/*.json text eol=lf
+examples/harmony-token-demo/entry/src/main/ets/generated/Tokens.ets text eol=lf

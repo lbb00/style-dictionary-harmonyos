@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import JSON5 from 'json5'
-import { assertRequiredConstants, assertRequiredResources, formatTheme } from '../style-dictionary.config.mjs'
+import { assertRequiredConstants, assertRequiredResources, findMismatchedColorConstants, formatTheme } from '../style-dictionary.config.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 let failed = false
@@ -70,15 +70,8 @@ for (const directory of [
 }
 if (failed) process.exitCode = 1
 
-const resourceColors = JSON.parse(expected.get('examples/harmony-token-demo/entry/src/main/resources/base/element/color.json')).color
-const arkts = expected.get('examples/harmony-token-demo/entry/src/main/ets/generated/Tokens.ets')
-const constants = new Map([...arkts.matchAll(/export const (COLOR_[A-Z0-9_]+): string = "([^"]+)"/g)]
-  .map(([, name, value]) => [name, value]))
-for (const color of resourceColors) {
-  const constantName = `COLOR_${color.name.slice('color_'.length).toUpperCase()}`
-  if (constants.get(constantName) !== color.value) {
-    failed = true
-    process.stderr.write(`ArkTS 常量和鸿蒙颜色资源不一致：${constantName}\n`)
-  }
+for (const constantName of findMismatchedColorConstants(expected)) {
+  failed = true
+  process.stderr.write(`ArkTS 常量和鸿蒙颜色资源不一致：${constantName}\n`)
 }
 if (failed) process.exitCode = 1
