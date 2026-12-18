@@ -1,6 +1,6 @@
 {
   "name": "style-dictionary-harmonyos",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "鸿蒙（HarmonyOS / OpenHarmony）Style Dictionary 格式插件，用于将设计令牌转换为原生资源和 ArkTS 常量",
   "keywords": ["style-dictionary", "harmonyos", "harmony", "openharmony", "ohos", "鸿蒙", "鸿蒙开发", "arkts", "design-tokens", "设计令牌"],
   "author": "lbb00",
