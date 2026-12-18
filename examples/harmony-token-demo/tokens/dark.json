@@ -1,0 +1,22 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": { "$value": "#8AB4FF" },
+    "card": { "$value": "#222731" },
+    "surface": { "$value": "#171A20" },
+    "text": { "$value": "#F1F3F4" }
+  },
+  "space": {
+    "$type": "dimension",
+    "page": { "$value": { "value": 24, "unit": "vp" } },
+    "card": { "$value": { "value": 16, "unit": "vp" } }
+  },
+  "label": {
+    "$type": "string",
+    "title": { "$value": "鸿蒙设计令牌示例" },
+    "description": { "$value": "同一套页面使用深色资源" },
+    "module-description": { "$value": "Style Dictionary 生成资源演示" },
+    "ability-description": { "$value": "查看鸿蒙设计令牌" },
+    "ability-label": { "$value": "设计令牌" }
+  }
+}

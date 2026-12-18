@@ -1,0 +1,26 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:label_module_description",
+    "mainElement": "EntryAbility",
+    "deviceTypes": ["phone", "tablet"],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [{
+      "name": "EntryAbility",
+      "srcEntry": "./ets/entryability/EntryAbility.ets",
+      "description": "$string:label_ability_description",
+      "icon": "$media:app_icon",
+      "label": "$string:label_ability_label",
+      "startWindowIcon": "$media:app_icon",
+      "startWindowBackground": "$color:color_surface",
+      "exported": true,
+      "skills": [{
+        "entities": ["entity.system.home"],
+        "actions": ["ohos.want.action.home"]
+      }]
+    }]
+  }
+}

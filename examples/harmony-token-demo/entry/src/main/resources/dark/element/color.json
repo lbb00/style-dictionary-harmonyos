@@ -1,0 +1,20 @@
+{
+  "color": [
+    {
+      "name": "color_brand",
+      "value": "#ff8ab4ff"
+    },
+    {
+      "name": "color_card",
+      "value": "#ff222731"
+    },
+    {
+      "name": "color_surface",
+      "value": "#ff171a20"
+    },
+    {
+      "name": "color_text",
+      "value": "#fff1f3f4"
+    }
+  ]
+}

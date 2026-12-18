@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "label_title",
+      "value": "鸿蒙设计令牌示例"
+    },
+    {
+      "name": "label_description",
+      "value": "Style Dictionary 生成资源与 ArkTS 常量"
+    },
+    {
+      "name": "label_module_description",
+      "value": "Style Dictionary 生成资源演示"
+    },
+    {
+      "name": "label_ability_description",
+      "value": "查看鸿蒙设计令牌"
+    },
+    {
+      "name": "label_ability_label",
+      "value": "设计令牌"
+    }
+  ]
+}

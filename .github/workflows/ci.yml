@@ -28,6 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm run check
+      - run: pnpm demo:verify
       - name: Verify package tarball and consumer imports
         run: |
           mkdir -p "$RUNNER_TEMP/pack-verify" "$RUNNER_TEMP/consumer/node_modules/style-dictionary-harmonyos"

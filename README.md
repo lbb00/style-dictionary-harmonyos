@@ -102,4 +102,8 @@ RESTOOL=/path/to/restool ES2ABC=/path/to/es2abc node scripts/check-harmony-sdk.j
 
 - 用 `restool` 编译八类资源的边界样例，逐条核对 `ResourceTable.txt` 和二进制 `resources.index` 里每条资源的 ID、名称和解码值；
 - 实测资源引用语法和记录大小边界；
-- 用 `es2abc` 以 TypeScript 模式编译标量常量；ArkTS 严格模式需在完整应用工程中构建检查。
+- `es2abc` 按 TypeScript 模式编译标量常量。ArkTS 严格模式在下方的完整示例应用里检查。
+
+## 鸿蒙示例应用
+
+[`examples/harmony-token-demo`](examples/harmony-token-demo/README.md) 是可在 DevEco Studio 打开的 HarmonyOS 应用，展示令牌生成的原生资源和 ArkTS 常量。修改令牌后，在仓库根目录运行 `pnpm demo:generate` 更新示例产物；`pnpm demo:verify` 会重新生成到内存并核对文件，CI 也会运行这项检查。
