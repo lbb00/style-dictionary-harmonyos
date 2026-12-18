@@ -5,6 +5,10 @@
       "value": "#ff0a59f7"
     },
     {
+      "name": "color_card",
+      "value": "#fff5f7fa"
+    },
+    {
       "name": "color_surface",
       "value": "#ffffffff"
     },

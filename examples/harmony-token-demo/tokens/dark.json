@@ -2,6 +2,7 @@
   "color": {
     "$type": "color",
     "brand": { "$value": "#8AB4FF" },
+    "card": { "$value": "#222731" },
     "surface": { "$value": "#171A20" },
     "text": { "$value": "#F1F3F4" }
   },

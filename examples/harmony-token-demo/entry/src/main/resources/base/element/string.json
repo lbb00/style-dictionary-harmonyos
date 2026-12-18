@@ -6,7 +6,7 @@
     },
     {
       "name": "label_description",
-      "value": "由 Style Dictionary 生成原生资源和 ArkTS 常量"
+      "value": "Style Dictionary 生成资源与 ArkTS 常量"
     },
     {
       "name": "label_module_description",

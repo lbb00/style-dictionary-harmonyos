@@ -34,7 +34,7 @@ for (const theme of ['base', 'dark']) {
   }
 }
 for (const theme of ['base', 'dark']) {
-  assertRequiredResources(expected, theme, 'color', ['color_brand', 'color_surface', 'color_text'])
+  assertRequiredResources(expected, theme, 'color', ['color_brand', 'color_card', 'color_surface', 'color_text'])
   assertRequiredResources(expected, theme, 'float', ['space_card', 'space_page'])
   assertRequiredResources(expected, theme, 'string', [
     'label_title',

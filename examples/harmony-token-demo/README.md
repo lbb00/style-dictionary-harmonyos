@@ -4,9 +4,10 @@
 
 ## 生成与核对
 
-在仓库根目录运行：
+在仓库根目录安装依赖并生成示例资源：
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm demo:generate
 pnpm demo:verify
 ```
@@ -15,9 +16,12 @@ pnpm demo:verify
 
 ## 构建与运行
 
-使用安装了 HarmonyOS SDK 的 DevEco Studio 打开本目录。首次安装到真机前，打开 `File > Project Structure > Signing Configs`，勾选 `Automatically generate signature`，再构建 `entry` 模块。也可在已配置 DevEco 命令行环境的终端运行：
+使用安装了 HarmonyOS SDK（API 26+）的 DevEco Studio 打开本目录。首次安装到真机前，打开 `File > Project Structure > Signing Configs`，勾选 `Automatically generate signature`，再构建 `entry` 模块。
+
+也可在终端切换到示例目录后运行 `hvigorw`（独立 Command Line Tools 会自动定位 SDK；使用 DevEco Studio 自带工具链时需同时配置 `DEVECO_SDK_HOME` 与自带 `JAVA_HOME`）：
 
 ```sh
+cd examples/harmony-token-demo
 hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
 ```
 
